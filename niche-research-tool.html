@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Niche Research Tool — YouTube (No Hosting)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0; background: #0f1115; color: #e8eaf0; }
+  header { background: #171a21; padding: 18px 22px; border-bottom: 1px solid #2a2f3a; }
+  header h1 { margin: 0; font-size: 20px; }
+  header p { margin: 6px 0 0; color: #9aa3b2; font-size: 13px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 18px; }
+  section { background: #171a21; border: 1px solid #2a2f3a; border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+  h2 { margin: 0 0 10px; font-size: 16px; }
+  h3 { margin: 14px 0 6px; font-size: 14px; color: #c8d0de; }
+  label { display: block; font-size: 12px; color: #9aa3b2; margin: 8px 0 3px; }
+  input, select, textarea { width: 100%; padding: 8px 10px; border-radius: 6px; border: 1px solid #3a4152; background: #0f1115; color: #e8eaf0; font-size: 14px; }
+  textarea { min-height: 90px; resize: vertical; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  button { background: #e62117; color: #fff; border: 0; border-radius: 6px; padding: 9px 16px; font-size: 14px; cursor: pointer; }
+  button.secondary { background: #2a2f3a; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  button.big { padding: 13px 24px; font-size: 16px; font-weight: 700; }
+  .hint { font-size: 12px; color: #9aa3b2; line-height: 1.5; }
+  .urdu { direction: rtl; text-align: right; color: #b9c2d0; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+  th, td { border-bottom: 1px solid #2a2f3a; padding: 7px 8px; text-align: left; vertical-align: top; }
+  th { color: #9aa3b2; font-weight: 600; }
+  .pass { color: #4ade80; font-weight: 700; }
+  .fail { color: #f87171; font-weight: 700; }
+  .warn { color: #facc15; font-weight: 700; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+  .badge.pass { background: #14532d; color: #4ade80; }
+  .badge.fail { background: #450a0a; color: #f87171; }
+  .badge.warn { background: #422006; color: #facc15; }
+  #log { background: #0b0d10; border: 1px solid #2a2f3a; border-radius: 8px; padding: 10px; font-family: monospace; font-size: 12px; max-height: 220px; overflow-y: auto; white-space: pre-wrap; }
+  .kw-chip { display: inline-block; background: #232838; border: 1px solid #3a4152; border-radius: 20px; padding: 4px 10px; margin: 3px; font-size: 13px; cursor: pointer; }
+  .kw-chip:hover { border-color: #e62117; }
+  #quotaBar, #progBar { height: 10px; background: #2a2f3a; border-radius: 5px; overflow: hidden; }
+  #quotaFill, #progFill { height: 100%; background: #4ade80; width: 0%; }
+  .saved-card { border: 1px solid #2a2f3a; border-radius: 8px; padding: 12px; margin-bottom: 12px; background: #10131a; }
+  .saved-card input { padding: 6px 8px; font-size: 13px; }
+  .lang-pill { border: 1px solid #3a4152; border-radius: 8px; padding: 8px 12px; cursor: pointer; }
+  .lang-pill:has(input:checked) { border-color: #e62117; background: #2a1a1a; }
+  .rpm { color: #facc15; font-size: 11px; font-weight: 700; }
+  .stats { display:grid; grid-template-columns: repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin: 10px 0; }
+  .stat { background:#0f1115; border:1px solid #2a2f3a; border-radius:8px; padding:12px; }
+  .stat span { display:block; font-size:12px; color:#9aa3b2; }
+  .stat b { font-size:20px; }
+  .note { background:#101c2e; border:1px solid #274b73; border-radius:8px; padding:12px 14px; font-size:13px; line-height:1.6; color:#c8d6e8; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🔍 YouTube Niche Research Tool</h1>
+  <p>Finds small faceless channels on your keywords, checks them against your own criteria, and gives a PASS / FAIL per niche. No server, no hosting, no payment — everything runs in your browser. Your API key never leaves your computer.</p>
+  <p class="urdu">یہ فائل صرف Chrome میں کھولیں — کوئی ہوسٹنگ نہیں چاہیے۔ اپنی فری YouTube API key لگائیں اور Research دبائیں۔</p>
+  <p class="note" style="margin-top:12px">ℹ️ <b>How it works:</b> This tool runs entirely in your browser. It does not use Muse's tokens. Your keys stay in your browser. Keep this tab open and your internet on while research runs. Progress is auto-saved after every keyword — if the internet drops or the tab closes, press "Resume research" to continue exactly where it stopped.</p>
+</header>
+<main>
+
+<!-- DASHBOARD -->
+<section id="dashboard">
+  <h2>📊 Dashboard</h2>
+  <div class="stats">
+    <div class="stat"><span>Niches found / target</span><b id="dashFound">0 / 3</b></div>
+    <div class="stat"><span>Keywords done</span><b id="dashDone">0 / 0</b></div>
+    <div class="stat"><span>Quota used today</span><b id="dashQuota">0 / 10,000</b></div>
+    <div class="stat"><span>Passed niches in history</span><b id="dashSaved">0</b></div>
+  </div>
+  <h3>✅ Passed niches</h3>
+  <div id="dashPassed"><p class="hint">No passing niche yet.</p></div>
+</section>
+
+<!-- (a) API KEY -->
+<section>
+  <h2>1. YouTube API Key (free)</h2>
+  <div class="row">
+    <input id="apiKey" type="password" placeholder="Paste your YouTube Data API v3 key here" style="flex:1">
+    <button id="saveKey" class="secondary">Save key</button>
+    <button id="clearKey" class="secondary">Forget key</button>
+  </div>
+  <p class="hint">How to get a free key: Google Cloud Console → create a project → enable <b>YouTube Data API v3</b> → Credentials → Create API key. Free quota is <b>10,000 units/day</b>. One keyword search costs 100 units, so ~100 searches/day are free. The key is stored only in this browser (localStorage) — never sent anywhere except to Google's API.</p>
+  <h3>Today's quota use</h3>
+  <div id="quotaBar"><div id="quotaFill"></div></div>
+  <p class="hint"><span id="quotaText">0 / 10,000 units used today</span> &nbsp;·&nbsp; <button id="resetQuota" class="secondary" style="padding:4px 10px">Reset counter</button></p>
+  <h3>Google AI Studio API key (free, optional — for AI keywords)</h3>
+  <div class="row">
+    <input id="geminiKey" type="password" placeholder="Paste your Google AI Studio (Gemini) key here" style="flex:1">
+    <button id="saveGeminiKey" class="secondary">Save key</button>
+    <button id="clearGeminiKey" class="secondary">Forget key</button>
+  </div>
+  <p class="hint">How to get a free key: go to <b>aistudio.google.com</b> → "Get API key" → create a key (free tier). With this key saved, the "Generate Keywords" button asks Gemini (AI) for keywords using your own keyword prompt — in English, German or Japanese, whichever language you picked in section 2. Without it, the button uses built-in template keywords instead. The key is stored only in this browser (localStorage) — never sent anywhere except to Google's Gemini API.</p>
+</section>
+
+<!-- (b) LANGUAGE -->
+<section>
+  <h2>2. Language</h2>
+  <div class="row">
+    <label class="lang-pill" style="display:inline"><input type="radio" name="lang" value="en" checked style="width:auto"> English</label>
+    <label class="lang-pill" style="display:inline"><input type="radio" name="lang" value="de" style="width:auto"> German <span class="rpm">★ HIGH RPM</span></label>
+    <label class="lang-pill" style="display:inline"><input type="radio" name="lang" value="ja" style="width:auto"> Japanese <span class="rpm">★ HIGH RPM</span></label>
+  </div>
+  <p class="hint">Sets the language + country on YouTube searches (English: en / US, German: de / DE, Japanese: ja / JP) and picks the keyword patterns the generator uses below. For German / Japanese keywords, type the topic word in that language (e.g. German: <b>Autos</b>, Japanese: <b>食品</b>).</p>
+</section>
+
+<!-- (c) KEYWORDS -->
+<section>
+  <h2>3. Keywords</h2>
+  <div class="grid">
+    <div><label>Category</label>
+      <select id="category">
+        <option>Entertainment</option><option>Education</option><option>Finance</option><option>Technology</option>
+        <option>History</option><option>Science</option><option>Health</option><option>Sports</option>
+        <option>Gaming</option><option>Food</option><option>Travel</option><option>Motivation</option>
+        <option>True Crime</option><option>Animals</option><option>Music</option><option>Business</option>
+        <option>Relationships</option><option>Geography</option><option>Psychology</option><option>Religion</option>
+      </select>
+    </div>
+    <div><label>Seed topic (e.g. "old cars" — or German "Autos", Japanese "食品")</label><input id="topic" type="text" placeholder="type a seed topic, then Generate keywords"></div>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <button id="genKeywords" class="secondary big">✨ Generate Keywords</button>
+    <button id="copyPrompt" class="secondary big">📋 Copy ChatGPT Prompt</button>
+  </div>
+  <p class="hint" id="genModeHint"></p>
+  <p class="hint"><b>Generate Keywords</b>: with a Gemini key saved in section 1, it asks Google's Gemini AI for keywords using your own keyword prompt — in English, German or Japanese, whichever language you picked above. Without a Gemini key it builds template keywords from your seed topic using this project's own patterns (English: "famous old X history documentary", "forgotten X", "what happened to X"…; German: "vergessene deutsche X", "X Geschichte"…; Japanese: "昭和のX", "日本のXの歴史"…). For AI-made keywords without a Gemini key, use <b>Copy ChatGPT Prompt</b>, paste it into ChatGPT, then paste the keywords it returns back into the box below.</p>
+  <label style="margin-top:12px">Keywords to research (one per line — paste your own, or use the generated ones)</label>
+  <textarea id="keywords" placeholder="famous old cars history documentary&#10;forgotten cars&#10;what happened to old cars&#10;..."></textarea>
+  <div id="kwChips"></div>
+</section>
+
+<!-- (d) CRITERIA -->
+<section>
+  <h2>4. Your criteria (adjustable — your own numbers, change anytime)</h2>
+  <p class="hint">Defaults are your reconciled Hassan Ali / EasySkills rule: ideal every channel under 10K subs, hard ceiling 20K; at least 2–3 fresh channels under 3 months; 100K+ views/month happening now; 3+ channels on the same angle; pool under 100 videos (strict) / 500 (with a sub-angle); max 10 channels; top channel under 40% of views. Saved in this browser when you press Save criteria.</p>
+  <p class="hint">Note: the NexLev 60%+ similarity check (direct-competition pool) cannot be done from the YouTube API — after a niche passes here, still run the NexLev similarity deep-dive on the main channel before starting a channel.</p>
+  <div class="grid">
+    <div><label>Ideal max subscribers per channel</label><input id="cMaxSubs" type="number" value="10000"></div>
+    <div><label>Hard ceiling — no channel above (subs)</label><input id="cCeilSubs" type="number" value="20000"></div>
+    <div><label>Min fresh channels (&lt; 3 months old)</label><input id="cFresh" type="number" value="2"></div>
+    <div><label>Min views / month in the niche</label><input id="cMonthlyViews" type="number" value="100000"></div>
+    <div><label>Min channels on the same angle</label><input id="cMinChannels" type="number" value="3"></div>
+    <div><label>Max channels in niche (crowded above this)</label><input id="cMaxChannels" type="number" value="10"></div>
+    <div><label>Pool size — strict max total videos</label><input id="cPoolStrict" type="number" value="100"></div>
+    <div><label>Pool size — accept max (with sub-angle)</label><input id="cPoolAccept" type="number" value="500"></div>
+    <div><label>Top channel max share of views (%)</label><input id="cTopShare" type="number" value="40"></div>
+    <div><label>Fresh channel max age (months)</label><input id="cFreshAge" type="number" value="3"></div>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <button id="saveCriteria" class="secondary">Save criteria</button>
+    <button id="resetCriteria" class="secondary">Reset to defaults</button>
+  </div>
+</section>
+
+<!-- (e) RUN CONTROLS + LIVE PROGRESS -->
+<section>
+  <h2>5. Run research + live progress</h2>
+  <div class="grid">
+    <div><label>Mode</label>
+      <div class="row">
+        <label style="display:inline"><input type="radio" name="mode" value="fast" checked style="width:auto"> Fast — channel stats only (~101 units/keyword)</label>
+        <label style="display:inline"><input type="radio" name="mode" value="deep" style="width:auto"> Deep — also sums each channel's last-30-day video views (~600 units/keyword)</label>
+      </div>
+    </div>
+    <div><label>How many passing niches to find, then STOP?</label>
+      <select id="targetNiches">
+        <option value="1">1 niche</option>
+        <option value="2">2 niches</option>
+        <option value="3" selected>3 niches</option>
+        <option value="5">5 niches</option>
+      </select>
+    </div>
+  </div>
+  <div class="row" style="margin-top:12px">
+    <button id="runBtn" class="big">▶ Start Research</button>
+    <button id="resumeBtn" class="secondary big" hidden>▶ Resume research</button>
+    <button id="stopBtn" class="secondary big" disabled>■ Stop</button>
+    <button id="exportBtn" class="secondary">⬇ Export results (CSV)</button>
+    <button id="clearResults" class="secondary">Clear results</button>
+  </div>
+  <h3>Live progress</h3>
+  <div id="progBar"><div id="progFill"></div></div>
+  <p class="hint" id="progText">Not running.</p>
+  <p class="hint" id="savedNote"></p>
+  <p class="hint">Current keyword: <b id="progCurrent">—</b> &nbsp;·&nbsp; Keywords done: <b id="progDone">0 / 0</b> &nbsp;·&nbsp; Niches found: <b id="progFound">0</b> &nbsp;·&nbsp; Target: <b id="progTarget">3</b> &nbsp;·&nbsp; Quota: <b id="progQuota">0 / 10,000 used</b></p>
+  <p class="hint">⚠️ Research runs in your browser — keep this tab open and your internet on. If the internet drops, the run pauses automatically (after 3 retries) and your progress is saved after every keyword. If the tab closes, reopen this file and press "Resume research" — it continues exactly from the keyword where it stopped, never from the beginning. For background runs that continue while you are offline, ask Muse.</p>
+</section>
+
+<!-- (f) RESULTS DASHBOARD -->
+<section>
+  <h2>6. Dashboard — results</h2>
+  <div id="results"><p class="hint">No research run yet. Results appear here per keyword, with a PASS / FAIL verdict against your criteria above. Results are saved in this browser so you can close the tab and come back.</p></div>
+</section>
+
+<!-- (g) SAVED NICHES -->
+<section id="historySection">
+  <h2>7. 📜 History — passed niches (auto-saved)</h2>
+  <p class="hint">Every niche that PASSES all criteria is recorded here in your History — newest first, with the date and time it was found, the main channel (link, name, subs), niche views, editing type, what the niche is about, and the competitor channels (links + names). History is saved in this browser, survives a cleared results view, and is included in the CSV export below. "Editing" and "About" are editable — changes are saved too. Download the CSV to open it in Google Sheets (direct Google Sheets writing is not possible from a static page, so CSV export is the route).</p>
+  <div id="savedNiches"><p class="hint">No passing niche saved yet.</p></div>
+  <div class="row" style="margin-top:10px">
+    <button id="exportSavedBtn" class="secondary big">⬇ Download history (CSV for Google Sheets)</button>
+    <button id="clearSavedBtn" class="secondary">Clear history</button>
+  </div>
+</section>
+
+<section>
+  <h2>Activity log</h2>
+  <div id="log">Ready.
+</div>
+</section>
+
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const API_BASE = "https://www.googleapis.com/youtube/v3";
+const QUOTA_LIMIT = 10000;
+const LANGS = {
+  en: { label: "English", relevance: "en", region: "US" },
+  de: { label: "German", relevance: "de", region: "DE" },
+  ja: { label: "Japanese", relevance: "ja", region: "JP" }
+};
+// Keyword patterns from this project's own research (Round 1–3 keywords).
+const KW_PATTERNS = {
+  en: [
+    t => "famous old " + t + " history documentary",
+    t => "forgotten " + t,
+    t => "what happened to " + t,
+    t => t + " history",
+    t => "famous " + t + " history",
+    t => "the history of " + t,
+    t => "lost " + t + " history",
+    t => "vintage " + t + " history documentary",
+    t => "famous old " + t,
+    t => t + " documentary"
+  ],
+  de: [
+    t => "vergessene deutsche " + t,
+    t => t + " Geschichte",
+    t => "vergessene " + t,
+    t => "berühmte deutsche " + t,
+    t => "die Geschichte von " + t,
+    t => "alte " + t + " Geschichte",
+    t => "DDR " + t,
+    t => "vergessene deutsche " + t + " Geschichte"
+  ],
+  ja: [
+    t => "昭和の" + t,
+    t => "日本の" + t + "の歴史",
+    t => "昭和の" + t + "の歴史",
+    t => "忘れられた" + t,
+    t => "有名な" + t + "の歴史",
+    t => t + "の歴史",
+    t => "昭和の懐かしい" + t
+  ]
+};
+const DEFAULTS = { maxSubs:10000, ceilSubs:20000, fresh:2, monthlyViews:100000, minChannels:3, maxChannels:10, poolStrict:100, poolAccept:500, topShare:40, freshAge:3 };
+
+let quotaUsed = 0, quotaDay = "";
+let results = []; // {keyword, category, lang, channels:[], verdict, reasons[], checkedAt}
+let savedNiches = []; // {niche, category, language, mainName, mainUrl, mainSubs, nicheViews, editing, about, competitors:[{name,url,subs}], checkedAt}
+let stopRequested = false;
+let progDone = 0, progTotal = 0;
+
+// ---- Run state: auto-save after every keyword + resume after internet drop ----
+const RUN_STATE_KEY = "nr_run_state";
+let runState = null; // {keywords, index, done, found, mode, category, langCode, target, savedAt}
+function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
+function isNetworkError(e){
+  const m = ((e && e.message) || "").toLowerCase();
+  return m.includes("failed to fetch") || m.includes("network") || m.includes("timed out") || m.includes("load failed") || /50[0-9]|429/.test(m);
+}
+function saveRunState(){
+  if (!runState) return;
+  runState.savedAt = new Date().toISOString();
+  try { localStorage.setItem(RUN_STATE_KEY, JSON.stringify(runState)); } catch(e){}
+  updateResumeUI(); updateSavedNote();
+}
+function loadRunState(){
+  try { runState = JSON.parse(localStorage.getItem(RUN_STATE_KEY) || "null"); } catch(e){ runState = null; }
+  updateResumeUI(); updateSavedNote();
+  if (runState && runState.keywords && runState.index < runState.keywords.length) {
+    $("progText").textContent = "⏸ Paused research found — " + runState.index + "/" + runState.keywords.length + " keywords done, " + runState.found + " niche(s) found. Press 'Resume research' to continue from keyword " + (runState.index + 1) + ".";
+    log("⏸ Paused research found (" + runState.index + "/" + runState.keywords.length + " keywords done) — press 'Resume research' to continue exactly where it stopped.");
+  }
+}
+function clearRunState(){
+  runState = null;
+  try { localStorage.removeItem(RUN_STATE_KEY); } catch(e){}
+  updateResumeUI(); updateSavedNote();
+}
+function updateResumeUI(){
+  const btn = $("resumeBtn"); if (!btn) return;
+  const has = !!(runState && runState.keywords && runState.index < runState.keywords.length);
+  btn.hidden = !has;
+  if (has) btn.textContent = "▶ Resume research (" + runState.index + "/" + runState.keywords.length + " done)";
+}
+function updateSavedNote(){
+  const el = $("savedNote"); if (!el) return;
+  if (runState && runState.savedAt) {
+    const d = new Date(runState.savedAt);
+    el.textContent = "💾 Progress saved at " + d.toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"}) + " — " + runState.index + "/" + runState.keywords.length + " keywords done, " + runState.found + " niche(s) found.";
+  } else { el.textContent = ""; }
+}
+
+// ---- Google AI Studio (Gemini) — optional, for AI-made keywords ----
+const GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
+function getGeminiKey(){ return ($("geminiKey").value || "").trim(); }
+function loadGeminiKey(){ $("geminiKey").value = localStorage.getItem("nr_gemini_key") || ""; updateGenModeHint(); }
+function updateGenModeHint(){
+  const el = $("genModeHint"); if (!el) return;
+  el.innerHTML = getGeminiKey()
+    ? "<b>AI keywords ON:</b> Generate Keywords will ask Gemini (Google AI Studio) for keywords in the language you picked."
+    : "<b>Template keywords:</b> add a free Gemini key in section 1 for AI keywords — otherwise Generate Keywords uses built-in templates.";
+}
+async function callGemini(prompt){
+  const key = getGeminiKey();
+  const model = "gemini-2.0-flash";
+  const res = await fetch(GEMINI_BASE + "/" + model + ":generateContent?key=" + encodeURIComponent(key), {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+  });
+  const data = await res.json().catch(()=>({}));
+  if (!res.ok) throw new Error("Gemini API error " + res.status + ": " + ((data.error && data.error.message) || res.statusText));
+  const parts = (((data.candidates||[])[0]||{}).content||{}).parts || [];
+  return parts.map(p=>p.text||"").join("\n");
+}
+function parseKeywords(text){
+  const out = [];
+  text.split("\n").forEach(raw => {
+    let line = raw.trim().replace(/^[\d]+[.)]\s*/, "").replace(/^[-*•]\s*/, "").replace(/^#{1,6}\s*/, "").replace(/^[*_]+/, "").replace(/[*_]+$/, "").trim();
+    if (!line) return;
+    const hot = line.match(/^try in [^:]+:\s*(.+?)\s*[—–-]\s*.+$/i);
+    if (hot) line = hot[1].trim();
+    if (/^(step\s*\d|keywords?\s*:|output|note|here are|category|format)\b/i.test(line)) return;
+    line = line.replace(/\s*[\[(](easy|medium|hard)[\])]\s*$/i, "").replace(/\s*[-–—]\s*(easy|medium|hard)\s*$/i, "").trim();
+    if (line.length < 3 || line.length > 120) return;
+    if (!out.some(x => x.toLowerCase() === line.toLowerCase())) out.push(line);
+  });
+  return out;
+}
+
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function log(msg){ const el=$("log"); el.textContent += msg + "\n"; el.scrollTop = el.scrollHeight; }
+function getLang(){ const r = document.querySelector('input[name="lang"]:checked'); return (r && r.value) || "en"; }
+function langLabel(code){ return (LANGS[code]||LANGS.en).label; }
+function loadQuota(){
+  try { const q = JSON.parse(localStorage.getItem("nr_quota")||"null");
+    if (q && q.day === todayStr()) { quotaUsed = q.used; } else { quotaUsed = 0; }
+  } catch(e){ quotaUsed = 0; }
+  renderQuota();
+}
+function saveQuota(){ localStorage.setItem("nr_quota", JSON.stringify({day: todayStr(), used: quotaUsed})); }
+function renderQuota(){
+  $("quotaText").textContent = quotaUsed.toLocaleString() + " / " + QUOTA_LIMIT.toLocaleString() + " units used today";
+  $("quotaFill").style.width = Math.min(100, quotaUsed/QUOTA_LIMIT*100) + "%";
+  $("quotaFill").style.background = quotaUsed/QUOTA_LIMIT > 0.8 ? "#f87171" : "#4ade80";
+  const pq = $("progQuota"); if (pq) pq.textContent = quotaUsed.toLocaleString() + " / " + QUOTA_LIMIT.toLocaleString() + " used";
+}
+function charge(units){ quotaUsed += units; saveQuota(); renderQuota(); }
+function getKey(){ return ($("apiKey").value || "").trim(); }
+function loadKey(){ $("apiKey").value = localStorage.getItem("nr_api_key") || ""; }
+function loadCriteria(){
+  let c = DEFAULTS;
+  try { const s = JSON.parse(localStorage.getItem("nr_criteria")||"null"); if (s) c = Object.assign({}, DEFAULTS, s); } catch(e){}
+  $("cMaxSubs").value=c.maxSubs; $("cCeilSubs").value=c.ceilSubs; $("cFresh").value=c.fresh;
+  $("cMonthlyViews").value=c.monthlyViews; $("cMinChannels").value=c.minChannels; $("cMaxChannels").value=c.maxChannels;
+  $("cPoolStrict").value=c.poolStrict; $("cPoolAccept").value=c.poolAccept; $("cTopShare").value=c.topShare; $("cFreshAge").value=c.freshAge;
+}
+function readCriteria(){
+  return { maxSubs:+$("cMaxSubs").value||10000, ceilSubs:+$("cCeilSubs").value||20000, fresh:+$("cFresh").value||2,
+    monthlyViews:+$("cMonthlyViews").value||100000, minChannels:+$("cMinChannels").value||3, maxChannels:+$("cMaxChannels").value||10,
+    poolStrict:+$("cPoolStrict").value||100, poolAccept:+$("cPoolAccept").value||500, topShare:+$("cTopShare").value||40, freshAge:+$("cFreshAge").value||3 };
+}
+function saveResults(){ localStorage.setItem("nr_results", JSON.stringify(results)); }
+function loadResults(){ try { results = JSON.parse(localStorage.getItem("nr_results")||"[]"); } catch(e){ results = []; } renderResults(); }
+function saveSavedNiches(){ localStorage.setItem("nr_saved_niches", JSON.stringify(savedNiches)); }
+function loadSavedNiches(){ try { savedNiches = JSON.parse(localStorage.getItem("nr_saved_niches")||"[]"); } catch(e){ savedNiches = []; } renderSavedNiches(); }
+
+async function yt(path, params){
+  const key = getKey();
+  if (!key) throw new Error("API key missing — paste your free YouTube API key in section 1 first.");
+  const url = API_BASE + path + "?" + new URLSearchParams(Object.assign({key}, params)).toString();
+  const res = await fetch(url);
+  const data = await res.json().catch(()=>({}));
+  if (!res.ok) throw new Error("YouTube API error " + res.status + ": " + (data.error && data.error.message ? data.error.message : res.statusText));
+  return data;
+}
+function monthsBetween(iso){
+  const d = new Date(iso), now = new Date();
+  return (now - d) / (1000*60*60*24*30.44);
+}
+function fmt(n){ return (n==null||isNaN(n)) ? "—" : Math.round(n).toLocaleString(); }
+
+async function researchKeyword(keyword, category, mode, langCode){
+  const crit = readCriteria();
+  const lang = LANGS[langCode] || LANGS.en;
+  log("🔎 " + keyword + " (" + mode + " mode, " + lang.label + ") …");
+  // 1) Fresh videos on this keyword (last 7 days), most-viewed first
+  const weekAgo = new Date(Date.now() - 7*24*3600*1000).toISOString();
+  const search = await yt("/search", { part:"snippet", q:keyword, type:"video", order:"viewCount",
+    publishedAfter: weekAgo, maxResults: 25, videoDuration:"medium",
+    relevanceLanguage: lang.relevance, regionCode: lang.region });
+  charge(100);
+  const channelIds = [...new Set(search.items.map(it => it.snippet.channelId))].slice(0, 10);
+  if (!channelIds.length) { log("   no fresh videos found for this keyword."); return { keyword, category, lang: langCode, channels:[], verdict:"FAIL", reasons:["No fresh videos in the last 7 days on this keyword."], checkedAt: new Date().toISOString() }; }
+  // 2) Channel stats (1 unit)
+  const ch = await yt("/channels", { part:"snippet,statistics,contentDetails", id: channelIds.join(","), maxResults: 50 });
+  charge(1);
+  const channels = ch.items.map(c => ({
+    id: c.id, name: c.snippet.title, url: "https://www.youtube.com/channel/" + c.id,
+    subs: +c.statistics.subscriberCount || 0, videos: +c.statistics.videoCount || 0,
+    totalViews: +c.statistics.viewCount || 0, created: c.snippet.publishedAt,
+    ageMonths: monthsBetween(c.snippet.publishedAt), recentViews: null
+  }));
+  // 3) Deep mode: last-30-day views per channel (top 5 only, to save quota)
+  if (mode === "deep") {
+    const monthAgo = new Date(Date.now() - 30*24*3600*1000).toISOString();
+    for (const c of channels.slice(0,5)) {
+      try {
+        const vs = await yt("/search", { part:"snippet", channelId:c.id, type:"video", order:"date", publishedAfter: monthAgo, maxResults: 25,
+          relevanceLanguage: lang.relevance, regionCode: lang.region });
+        charge(100);
+        const vids = vs.items.map(it => it.id.videoId).filter(Boolean);
+        if (vids.length) {
+          const vd = await yt("/videos", { part:"statistics", id: vids.join(",") });
+          charge(1);
+          c.recentViews = vd.items.reduce((s,v)=> s + (+v.statistics.viewCount||0), 0);
+          c.recentVideoCount = vids.length;
+        } else { c.recentViews = 0; c.recentVideoCount = 0; }
+      } catch(e){ log("   deep check failed for " + c.name + ": " + e.message); }
+    }
+  }
+  // 4) Verdict against criteria
+  const reasons = [];
+  const fresh = channels.filter(c => c.ageMonths <= crit.freshAge);
+  const overCeil = channels.filter(c => c.subs > crit.ceilSubs);
+  const underIdeal = channels.filter(c => c.subs <= crit.maxSubs);
+  const poolVideos = channels.reduce((s,c)=> s + c.videos, 0);
+  const monthlyEst = mode === "deep"
+    ? channels.reduce((s,c)=> s + (c.recentViews||0), 0)
+    : null;
+  const topShare = channels.length && channels.reduce((s,c)=> s + c.totalViews, 0) > 0
+    ? Math.max(...channels.map(c=>c.totalViews)) / channels.reduce((s,c)=> s + c.totalViews, 0) * 100 : 0;
+
+  if (channels.length < crit.minChannels) reasons.push("Only " + channels.length + " channels found (need " + crit.minChannels + "+ on the same angle).");
+  if (channels.length > crit.maxChannels) reasons.push(channels.length + " channels — crowded (max " + crit.maxChannels + ").");
+  if (overCeil.length) reasons.push(overCeil.length + " channel(s) above the " + fmt(crit.ceilSubs) + " ceiling: " + overCeil.map(c=>c.name).join(", ") + ".");
+  if (fresh.length < crit.fresh) reasons.push("Only " + fresh.length + " fresh channel(s) under " + crit.freshAge + " months (need " + crit.fresh + "+).");
+  if (monthlyEst !== null && monthlyEst < crit.monthlyViews) reasons.push("Only ~" + fmt(monthlyEst) + " views in the last 30 days (need " + fmt(crit.monthlyViews) + "+).");
+  if (poolVideos > crit.poolAccept) reasons.push("Pool too big: " + fmt(poolVideos) + " total videos (accept max " + fmt(crit.poolAccept) + ").");
+  else if (poolVideos > crit.poolStrict) reasons.push("Pool " + fmt(poolVideos) + " videos — above strict " + fmt(crit.poolStrict) + ", only OK with a clear sub-angle.");
+  if (topShare > crit.topShare) reasons.push("Top channel takes " + Math.round(topShare) + "% of views (max " + crit.topShare + "%).");
+  if (!reasons.length) reasons.push("All checks pass: " + underIdeal.length + "/" + channels.length + " channels under " + fmt(crit.maxSubs) + " subs, " + fresh.length + " fresh, pool " + fmt(poolVideos) + " videos" + (monthlyEst!==null ? ", ~" + fmt(monthlyEst) + " views/30d" : "") + ".");
+
+  const verdict = reasons.length === 1 && reasons[0].startsWith("All checks pass") ? "PASS"
+    : (poolVideos > crit.poolStrict && poolVideos <= crit.poolAccept && !overCeil.length && fresh.length >= crit.fresh && channels.length >= crit.minChannels && channels.length <= crit.maxChannels) ? "PASS (with sub-angle)" : "FAIL";
+  log("   → " + keyword + ": " + verdict + " (" + channels.length + " channels, " + fresh.length + " fresh, pool " + fmt(poolVideos) + " videos)");
+  return { keyword, category, lang: langCode, channels, verdict, reasons, poolVideos, freshCount: fresh.length, monthlyEst, topShare, checkedAt: new Date().toISOString() };
+}
+
+function renderResults(){
+  const el = $("results");
+  if (!results.length) { el.innerHTML = "<p class='hint'>No research run yet.</p>"; return; }
+  el.innerHTML = results.map((r, i) => {
+    const badge = r.verdict.startsWith("PASS") ? "pass" : "fail";
+    const rows = r.channels.map(c => {
+      const fresh = c.ageMonths <= readCriteria().freshAge;
+      return "<tr><td><a href='" + c.url + "' target='_blank' style='color:#7aa5ff'>" + esc(c.name) + "</a></td>" +
+        "<td>" + fmt(c.subs) + "</td><td>" + c.ageMonths.toFixed(1) + " mo" + (fresh ? " 🌱" : "") + "</td>" +
+        "<td>" + fmt(c.videos) + "</td><td>" + fmt(c.totalViews) + "</td>" +
+        "<td>" + (c.recentViews==null ? "—" : fmt(c.recentViews)) + "</td></tr>";
+    }).join("");
+    return "<div style='border:1px solid #2a2f3a;border-radius:8px;padding:12px;margin-bottom:12px'>" +
+      "<div class='row'><b>" + esc(r.keyword) + "</b> <span class='badge " + badge + "'>" + r.verdict + "</span>" +
+      "<span class='hint'>" + esc(r.category||"") + " · " + esc(langLabel(r.lang||"en")) + " · checked " + new Date(r.checkedAt).toLocaleString() + "</span>" +
+      "<button class='secondary' style='padding:3px 9px;margin-left:auto' onclick='removeResult(" + i + ")'>✕</button></div>" +
+      "<ul style='margin:8px 0;font-size:13px'>" + r.reasons.map(x=>"<li>"+esc(x)+"</li>").join("") + "</ul>" +
+      (rows ? "<table><tr><th>Channel</th><th>Subs</th><th>Age</th><th>Videos</th><th>Total views</th><th>Views last 30d (est.)</th></tr>" + rows + "</table>" : "") +
+      "</div>";
+  }).join("");
+  renderDashboard();
+}
+window.removeResult = function(i){ results.splice(i,1); saveResults(); renderResults(); };
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+
+// ---- Saved Niches (auto-saved on PASS) ----
+function saveNicheIfPass(r){
+  const key = r.keyword.trim().toLowerCase();
+  if (savedNiches.some(n => n.niche.trim().toLowerCase() === key)) return;
+  const sorted = [...r.channels].sort((a,b)=> (b.recentViews||b.totalViews) - (a.recentViews||a.totalViews));
+  const main = sorted[0];
+  const nicheViews = (r.monthlyEst!=null) ? r.monthlyEst : null;
+  const about = r.keyword + " — " + (r.category||"") + " (" + langLabel(r.lang||"en") + ") · " + r.channels.length + " channels on this angle, pool " + fmt(r.poolVideos||0) + " videos, top channel share " + Math.round(r.topShare||0) + "%";
+  savedNiches.unshift({
+    niche: r.keyword, category: r.category||"", language: r.lang||"en",
+    mainName: main?main.name:"", mainUrl: main?main.url:"", mainSubs: main?main.subs:0,
+    nicheViews: nicheViews,
+    editing: "Documentary slideshow + voiceover (Easy)",
+    about: about,
+    competitors: sorted.slice(1,5).map(c=>({name:c.name, url:c.url, subs:c.subs})),
+    checkedAt: r.checkedAt
+  });
+  saveSavedNiches(); renderSavedNiches();
+  log("💾 Saved to history: " + r.keyword);
+}
+function renderSavedNiches(){
+  const el = $("savedNiches");
+  if (!savedNiches.length) { el.innerHTML = "<p class='hint'>No passing niche saved yet.</p>"; return; }
+  el.innerHTML = savedNiches.map((n, i) => {
+    const comps = n.competitors.map(c => "<a href='" + esc(c.url) + "' target='_blank' style='color:#7aa5ff'>" + esc(c.name) + "</a> (" + fmt(c.subs) + " subs)").join(" · ");
+    return "<div class='saved-card'>" +
+      "<div class='row'><b>" + esc(n.niche) + "</b> <span class='badge pass'>PASS</span>" +
+      "<span class='hint'>Found " + new Date(n.checkedAt).toLocaleString() + " · " + esc(n.category||"") + " · " + esc(langLabel(n.language||"en")) + "</span>" +
+      "<button class='secondary' style='padding:3px 9px;margin-left:auto' onclick='removeSavedNiche(" + i + ")'>✕ Delete</button></div>" +
+      "<table><tr><th>Main channel</th><th>Subs</th><th>Niche views (30d)</th><th>Editing</th></tr>" +
+      "<tr><td><a href='" + esc(n.mainUrl) + "' target='_blank' style='color:#7aa5ff'>" + esc(n.mainName) + "</a></td>" +
+      "<td>" + fmt(n.mainSubs) + "</td>" +
+      "<td>" + (n.nicheViews==null ? "— (run Deep mode for 30-day views)" : fmt(n.nicheViews)) + "</td>" +
+      "<td><input value='" + esc(n.editing||"") + "' oninput='editSavedField(" + i + ",\"editing\",this.value)'></td></tr></table>" +
+      "<label>About this niche</label><input value='" + esc(n.about||"") + "' oninput='editSavedField(" + i + ",\"about\",this.value)'>" +
+      "<p class='hint' style='margin-top:8px'>Competitor channels: " + (comps || "—") + "</p>" +
+      "</div>";
+  }).join("");
+  renderDashboard();
+}
+window.removeSavedNiche = function(i){ savedNiches.splice(i,1); saveSavedNiches(); renderSavedNiches(); };
+window.editSavedField = function(i, field, value){ if (savedNiches[i]) { savedNiches[i][field] = value; saveSavedNiches(); } };
+
+function renderProgress(done, total, current, found, target){
+  const pct = total ? Math.round(done/total*100) : 0;
+  $("progFill").style.width = pct + "%";
+  $("progText").textContent = total
+    ? pct + "% complete — " + done + " of " + total + " keywords done, " + found + " passing niche(s) found (target: " + target + ")."
+    : "Not running.";
+  $("progCurrent").textContent = current || "—";
+  $("progDone").textContent = done + " / " + total;
+  $("progFound").textContent = found;
+  $("progTarget").textContent = target;
+  progDone = done; progTotal = total;
+  renderQuota();
+  renderDashboard();
+}
+function renderDashboard(){
+  const found = results.filter(r => r.verdict && r.verdict.startsWith("PASS")).length;
+  const target = +($("targetNiches").value || 3);
+  $("dashFound").textContent = found + " / " + target;
+  $("dashDone").textContent = progDone + " / " + progTotal;
+  $("dashQuota").textContent = quotaUsed.toLocaleString() + " / " + QUOTA_LIMIT.toLocaleString();
+  $("dashSaved").textContent = savedNiches.length;
+  const el = $("dashPassed");
+  if (!savedNiches.length) { el.innerHTML = "<p class='hint'>No passing niche yet.</p>"; return; }
+  el.innerHTML = savedNiches.map(n =>
+    "<div>✅ <a href='" + esc(n.mainUrl) + "' target='_blank' style='color:#7aa5ff'>" + esc(n.niche) + "</a> — " + esc(n.mainName) + " (" + fmt(n.mainSubs) + " subs) · " + esc(langLabel(n.language||"en")) + "</div>"
+  ).join("");
+}
+
+// ---- Keyword generation (template-based, local — no AI call) ----
+function buildChatGPTPrompt(topic, category, langCode, plain){
+  const lang = langLabel(langCode);
+  const seed = topic || category;
+  const otherLang = langCode === "en" ? "German or Japanese" : "English";
+  const focus = langCode === "en" ? " (main focus: English content)" : "";
+  return "Act as a YouTube niche research expert. I am building a faceless YouTube automation channel.\n" +
+    "My skills: I edit in CapCut (paid version), I have voiceover ready, I write scripts with AI, I find scenes myself, and I make videos with AI. Only suggest niches I can actually make with these skills, and mark Difficulty Easy / Medium / Hard for each one against my skills.\n" +
+    "Topic to explore: " + seed + " (Category: " + category + ", Language: " + lang + ").\n" +
+    "Think like a human with varied interests, not like a YouTube marketer. Think about age, culture, hobby, emotion, obsession, lifestyle and daily life.\n" +
+    "Step 1: list 20 content angles related to this topic.\n" +
+    "Step 2: for each angle, give one specific searchable YouTube keyword for each of these 8 faceless formats: (A) storytelling / narration, (B) documentary / investigation, (C) analysis / breakdown, (D) recap / summary, (E) compilation / countdown, (F) educational explainer, (G) celebrity / event reaction, (H) comparison / versus. Each keyword must be specific enough to find small faceless channels on YouTube, must reflect what a viewer types to search, and must be in " + lang + ".\n" +
+    "All keywords must be written in " + lang + " only" + focus + " — do not mix languages.\n" +
+    "Step 3 (Hot Sauce): find the country outside the English-speaking world that watches this content most, find its most spoken language, and translate the strongest storytelling keyword into that language. Show it as: Try in [Language]: [translated keyword] — [Country].\n" +
+    (plain ? "IMPORTANT: return ONLY the keywords, one per line, plain text — no table, no markdown formatting, no headings, no explanations.\n" : "") +
+    "Output: one keyword per line, no explanations, no skipping. Also give the Difficulty (Easy / Medium / Hard) for my skills next to each keyword.";
+}
+
+$("saveKey").onclick = () => { localStorage.setItem("nr_api_key", getKey()); log("API key saved in this browser only."); alert("Key saved in this browser."); };
+$("clearKey").onclick = () => { localStorage.removeItem("nr_api_key"); $("apiKey").value=""; log("API key forgotten."); };
+$("saveGeminiKey").onclick = () => { localStorage.setItem("nr_gemini_key", getGeminiKey()); updateGenModeHint(); log("Gemini key saved in this browser only."); alert("Gemini key saved in this browser."); };
+$("clearGeminiKey").onclick = () => { localStorage.removeItem("nr_gemini_key"); $("geminiKey").value=""; updateGenModeHint(); log("Gemini key forgotten."); };
+$("resetQuota").onclick = () => { quotaUsed = 0; saveQuota(); renderQuota(); };
+$("saveCriteria").onclick = () => { localStorage.setItem("nr_criteria", JSON.stringify(readCriteria())); log("Criteria saved."); };
+$("resetCriteria").onclick = () => { localStorage.removeItem("nr_criteria"); loadCriteria(); log("Criteria reset to defaults."); };
+$("genKeywords").onclick = async () => {
+  const t = ($("topic").value || "").trim();
+  if (!t) { alert("Type a seed topic first (e.g. old cars — or German: Autos, Japanese: 食品)."); return; }
+  const langCode = getLang();
+  const existing = $("keywords").value.split("\n").map(s=>s.trim()).filter(Boolean);
+  const merge = list => {
+    const merged = [...existing];
+    list.forEach(k => { if (!merged.some(x => x.toLowerCase() === k.toLowerCase())) merged.push(k); });
+    $("keywords").value = merged.join("\n");
+    $("kwChips").innerHTML = list.map(k => "<span class='kw-chip'>" + esc(k) + "</span>").join("");
+    return list.length;
+  };
+  if (getGeminiKey()) {
+    const btn = $("genKeywords"); btn.disabled = true; btn.textContent = "⏳ Asking Gemini…";
+    try {
+      log("🤖 Asking Gemini for AI keywords (" + langLabel(langCode) + ") …");
+      const text = await callGemini(buildChatGPTPrompt(t, $("category").value, langCode, true));
+      const kws = parseKeywords(text);
+      if (!kws.length) throw new Error("Gemini returned no usable keywords.");
+      merge(kws);
+      log("✅ Gemini returned " + kws.length + " AI keywords for '" + t + "' (" + langLabel(langCode) + ").");
+    } catch(e){
+      log("❌ Gemini failed: " + e.message + " — falling back to template keywords.");
+      const patterns = KW_PATTERNS[langCode] || KW_PATTERNS.en;
+      merge(patterns.map(f => f(t)));
+      log("Generated template keywords from topic '" + t + "' (" + langLabel(langCode) + ") as fallback.");
+    } finally { btn.disabled = false; btn.textContent = "✨ Generate Keywords"; }
+  } else {
+    const patterns = KW_PATTERNS[langCode] || KW_PATTERNS.en;
+    const fresh = patterns.map(f => f(t));
+    merge(fresh);
+    log("Generated " + fresh.length + " TEMPLATE keywords from topic '" + t + "' (" + langLabel(langCode) + ") — add a free Gemini key in section 1 for AI keywords.");
+  }
+};
+$("copyPrompt").onclick = async () => {
+  const prompt = buildChatGPTPrompt(($("topic").value||"").trim(), $("category").value, getLang());
+  try {
+    await navigator.clipboard.writeText(prompt);
+    alert("ChatGPT prompt copied — paste it into ChatGPT, then paste the keywords it returns back into the keyword box.");
+  } catch(e) {
+    const ta = document.createElement("textarea");
+    ta.value = prompt; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); alert("ChatGPT prompt copied — paste it into ChatGPT, then paste the keywords it returns back into the keyword box."); }
+    catch(e2){ alert("Copy failed — select the prompt from the log area manually."); }
+    document.body.removeChild(ta);
+  }
+  log("ChatGPT prompt copied to clipboard.");
+};
+$("stopBtn").onclick = () => { stopRequested = true; log("⏹ Stop requested — finishing the current keyword, then stopping."); };
+async function runLoop(kws, startIndex, foundStart){
+  const mode = (document.querySelector('input[name="mode"]:checked')||{}).value || "fast";
+  const cat = $("category").value;
+  const langCode = getLang();
+  const target = +$("targetNiches").value || 1;
+  const estPerKw = mode === "deep" ? 601 : 101;
+  let found = foundStart, done = startIndex;
+  stopRequested = false;
+  $("runBtn").disabled = true; $("resumeBtn").disabled = true; $("stopBtn").disabled = false;
+  runState = { keywords: kws, index: done, done, found, mode, category: cat, langCode, target, savedAt: new Date().toISOString() };
+  saveRunState();
+  renderProgress(done, kws.length, "—", found, target);
+  log("▶ Research " + (startIndex > 0 ? "resumed from keyword " + (startIndex + 1) + "/" + kws.length : "started") + ": " + kws.length + " keywords, " + mode + " mode, " + langLabel(langCode) + ", target " + target + " passing niche(s).");
+  try {
+    for (let i = startIndex; i < kws.length; i++) {
+      const kw = kws[i];
+      if (stopRequested) { log("⏹ Stopped by you after " + done + " keyword(s). Progress saved — press Resume research to continue."); break; }
+      if (found >= target) break;
+      if (quotaUsed + estPerKw > QUOTA_LIMIT) { log("⛔ Daily quota would be exceeded — stopping. Quota resets tomorrow."); alert("Daily free quota (10,000 units) would be exceeded. Try fewer keywords or wait until tomorrow."); break; }
+      renderProgress(done, kws.length, kw, found, target);
+      let r = null, ok = false, lastErr = null;
+      for (let attempt = 1; attempt <= 4; attempt++) {
+        try { r = await researchKeyword(kw, cat, mode, langCode); ok = true; break; }
+        catch(e){
+          lastErr = e;
+          if (!isNetworkError(e)) { log("❌ " + kw + ": " + e.message); break; }
+          if (attempt < 4) { log("⚠️ " + kw + ": internet/API problem (attempt " + attempt + "/4) — retrying in " + (attempt * 5) + "s…"); await sleep(attempt * 5000); }
+        }
+      }
+      if (!ok) {
+        if (lastErr && isNetworkError(lastErr)) {
+          runState.index = done; runState.done = done; runState.found = found;
+          saveRunState();
+          renderProgress(done, kws.length, kw, found, target);
+          $("progText").textContent = "⏸ Internet ruk gaya — progress save hai (" + done + "/" + kws.length + " keywords done). Jab internet wapas aaye to 'Resume research' dabayein — wahin se shuru hoga jahan ruka tha.";
+          log("⏸ PAUSED — internet/API down after 3 retries on '" + kw + "'. Progress saved at keyword " + (done + 1) + "/" + kws.length + ". Press Resume research when back online.");
+          return;
+        }
+        done++;
+        renderProgress(done, kws.length, kw, found, target);
+      } else {
+        done++;
+        results.unshift(r); saveResults(); renderResults();
+        if (r.verdict.startsWith("PASS")) { found++; saveNicheIfPass(r); }
+        renderProgress(done, kws.length, kw, found, target);
+        if (found >= target) { log("🎯 Target reached: " + found + " passing niche(s) — research stopped automatically."); break; }
+      }
+      runState.index = done; runState.done = done; runState.found = found;
+      saveRunState();
+    }
+    renderProgress(done, kws.length, "—", found, target);
+    if (done >= kws.length || found >= target) {
+      clearRunState();
+      log("Done. " + done + "/" + kws.length + " keywords checked, " + found + " passing niche(s) found.");
+    } else {
+      log("Paused after " + done + " keyword(s). Progress saved — press Resume research to continue.");
+    }
+  } finally {
+    $("runBtn").disabled = false; $("resumeBtn").disabled = false; $("stopBtn").disabled = true; updateResumeUI();
+  }
+}
+$("runBtn").onclick = async () => {
+  const kws = $("keywords").value.split("\n").map(s=>s.trim()).filter(Boolean);
+  if (!kws.length) { alert("Add at least one keyword first."); return; }
+  if (!getKey()) { alert("Paste your free YouTube API key in section 1 first."); return; }
+  await runLoop(kws, 0, 0);
+};
+$("resumeBtn").onclick = async () => {
+  if (!runState || !runState.keywords || runState.index >= runState.keywords.length) return;
+  $("keywords").value = runState.keywords.join("\n");
+  $("category").value = runState.category;
+  const lr = document.querySelector('input[name="lang"][value="' + runState.langCode + '"]'); if (lr) lr.checked = true;
+  const mr = document.querySelector('input[name="mode"][value="' + runState.mode + '"]'); if (mr) mr.checked = true;
+  $("targetNiches").value = String(runState.target);
+  log("▶ Resuming research from keyword " + (runState.index + 1) + "/" + runState.keywords.length + " (" + runState.found + " niche(s) found so far).");
+  await runLoop(runState.keywords, runState.index, runState.found);
+};
+$("exportBtn").onclick = () => {
+  if (!results.length) { alert("No results to export yet."); return; }
+  const lines = [["keyword","category","language","verdict","channel","subs","age_months","videos","total_views","views_last_30d","reasons"].join(",")];
+  results.forEach(r => {
+    if (!r.channels.length) lines.push([r.keyword, r.category, langLabel(r.lang||"en"), r.verdict, "", "", "", "", "", "", '"' + r.reasons.join("; ").replace(/"/g,'""') + '"'].join(","));
+    r.channels.forEach(c => lines.push([r.keyword, r.category, langLabel(r.lang||"en"), r.verdict, '"' + c.name.replace(/"/g,'""') + '"', c.subs, c.ageMonths.toFixed(1), c.videos, c.totalViews, c.recentViews==null?"":c.recentViews, ""].join(",")));
+  });
+  const blob = new Blob(["\ufeff" + lines.join("\n")], {type:"text/csv"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "niche-research-" + todayStr() + ".csv"; a.click();
+  log("Exported CSV (" + (lines.length-1) + " rows).");
+};
+$("clearResults").onclick = () => { if (confirm("Clear all saved results?")) { results = []; saveResults(); renderResults(); } };
+$("exportSavedBtn").onclick = () => {
+  if (!savedNiches.length) { alert("No saved niches yet — a niche is saved here automatically when it PASSES all criteria."); return; }
+  const q = s => '"' + String(s==null?"":s).replace(/"/g,'""') + '"';
+  const lines = [["found_date_time","niche","category","language","main_channel","main_channel_url","main_channel_subs","niche_views_30d","editing","about","competitors"].join(",")];
+  savedNiches.forEach(n => {
+    const comps = n.competitors.map(c => c.name + " (" + c.url + ", " + c.subs + " subs)").join("; ");
+    lines.push([q(new Date(n.checkedAt).toLocaleString()), q(n.niche), q(n.category), q(langLabel(n.language||"en")), q(n.mainName), q(n.mainUrl), n.mainSubs, n.nicheViews==null?"":n.nicheViews, q(n.editing), q(n.about), q(comps)].join(","));
+  });
+  const blob = new Blob(["\ufeff" + lines.join("\n")], {type:"text/csv"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "saved-niches-" + todayStr() + ".csv"; a.click();
+  log("Exported history CSV (" + savedNiches.length + " niche(s)) — open it in Google Sheets.");
+};
+$("clearSavedBtn").onclick = () => { if (confirm("Clear the whole passed-niche history?")) { savedNiches = []; saveSavedNiches(); renderSavedNiches(); } };
+
+loadKey(); loadGeminiKey(); loadQuota(); loadCriteria(); loadResults(); loadSavedNiches(); loadRunState(); renderDashboard();
+$("targetNiches").onchange = () => renderDashboard();
+log("Tool ready. Paste your free YouTube API key, pick a language, add keywords (or Generate / ChatGPT prompt), set your criteria, pick how many niches to find, and press Start Research.");
+</script>
+</body>
+</html>
